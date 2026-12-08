@@ -1,12 +1,34 @@
-#include <Wire.h>            //Gas sensor
-#include "Adafruit_SGP30.h"  //Gas sensor
-#include "DHT.h"             //Humidity sensor
+#include <Wire.h>                //Gas sensor
+#include "Adafruit_SGP30.h"      //Gas sensor
+#include "DHT.h"                 //Humidity sensor
+#include <SPI.h>                 //Radio (Transciever)
+#include <RH_RF69.h>             //Radio (Transciever)
+#include <RHReliableDatagram.h>  //Radio (Transciever)
 
 // Humidity sensor REQUIRES the following Arduino libraries:
 // - DHT Sensor Library: https://github.com/adafruit/DHT-sensor-library
 // - Adafruit Unified Sensor Lib: https://github.com/adafruit/Adafruit_Sensor
 
 Adafruit_SGP30 sgp;          //Gas sensor
+
+
+/************ Radio Setup ***************/
+// Change to 434.0 or other frequency, must match RX's freq!
+#define RF69_FREQ 915.0
+
+// Who am i? (server address)
+#define MY_ADDRESS   1
+
+// Where to send packets to! MY_ADDRESS in client (RX) should match this.
+#define DEST_ADDRESS 2
+
+#if defined(ARDUINO_ADAFRUIT_FEATHER_RP2040_RFM)  // Feather RP2040 w/Radio
+  #define RFM69_CS   16
+  #define RFM69_INT  21
+  #define RFM69_RST  17
+  #define LED        LED_BUILTIN
+#endif
+
 
 #define DHTPIN 5     // Digital pin connected to the DHT(Humidity) sensor
 // Feather HUZZAH ESP8266 note: use pins 3, 4, 5, 12, 13 or 14 --
@@ -28,12 +50,12 @@ DHT dht(DHTPIN, DHTTYPE);
 void setup() {
   Serial.begin(115200);
   gasSensorSetup();
-  //humiditySensorSetup();
+  humiditySensorSetup();
 }
 
 void loop() {
   getGasSensorMeasurements();
-  //getHumidity();
+  getHumidity();
 }
 
 
@@ -126,5 +148,52 @@ void getHumidity() {
   Serial.print(F("°C "));
   Serial.print(hif);
   Serial.println(F("°F"));
+}
+
+
+void radioTXSetup(){
+  // Singleton instance of the radio driver
+  RH_RF69 rf69(RFM69_CS, RFM69_INT);
+
+  // Class to manage message delivery and receipt, using the driver declared above
+  RHReliableDatagram rf69_manager(rf69, MY_ADDRESS);
+
+  int16_t packetnum = 0;  // packet counter, we increment per xmission
+  while (!Serial) delay(1); // Wait for Serial Console (comment out line if no computer)
+
+  pinMode(LED, OUTPUT);
+  pinMode(RFM69_RST, OUTPUT);
+  digitalWrite(RFM69_RST, LOW);
+
+  Serial.println("Feather Addressed RFM69 TX Test!");
+  Serial.println();
+
+  // manual reset
+  digitalWrite(RFM69_RST, HIGH);
+  delay(10);
+  digitalWrite(RFM69_RST, LOW);
+  delay(10);
+
+  if (!rf69_manager.init()) {
+    Serial.println("RFM69 radio init failed");
+    while (1);
+  }
+  Serial.println("RFM69 radio init OK!");
+  // Defaults after init are 434.0MHz, modulation GFSK_Rb250Fd250, +13dbM (for low power module)
+  // No encryption
+  if (!rf69.setFrequency(RF69_FREQ)) {
+    Serial.println("setFrequency failed");
+  }
+
+  // If you are using a high power RF69 eg RFM69HW, you *must* set a Tx power with the
+  // ishighpowermodule flag set like this:
+  rf69.setTxPower(20, true);  // range from 14-20 for power, 2nd arg must be true for 69HCW
+
+  // The encryption key has to be the same as the one in the client
+  uint8_t key[] = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+                    0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 };
+  rf69.setEncryptionKey(key);
+
+  Serial.print("RFM69 radio @");  Serial.print((int)RF69_FREQ);  Serial.println(" MHz");
 }
 
