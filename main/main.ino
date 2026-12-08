@@ -1,12 +1,28 @@
-#include <Wire.h>            //Gas sensor
-#include "Adafruit_SGP30.h"  //Gas sensor
-#include "DHT.h"             //Humidity sensor
+#include <Wire.h>            //Gas sensor, BMP390
+// #include "Adafruit_SGP30.h"  //Gas sensor
+// #include "DHT.h"             //Humidity sensor
+#include <SPI.h>             //BMP390
+#include <Adafruit_Sensor.h> //BMP390
+#include "Adafruit_BMP3XX.h" //BMP390
+
+
+// Pin defenition for the BMP390 (Temp and pressure)
+#define BMP_SCK 13 //SC/SCK - This is the SPI Clock pin, its an input to the chip and can use 3 - 5V logic.
+#define BMP_MISO 12 //SDO - this is the Serial Data Out / Microcontroller In Sensor Out pin, for data sent from the BMP3xx to your processor. Logic level is 3.3V output, so can be read by 5V microcontrollers.
+#define BMP_MOSI 11 //SDA - this is the Serial Data In / Microcontroller Out Sensor In pin, for data sent from your processor to the BMP3xx. Its an input to the chip and can use 3 - 5V logic. (SDI on original version)
+#define BMP_CS 10 //CS - this is the Chip Select pin, drop it low to start an SPI transaction. Its an input to the chip and can use 3 - 5V logic.
+
+//sealevel pressure 
+#define SEALEVELPRESSURE_HPA (1013.25)
+
+//BMP object
+Adafruit_BMP3XX bmp;
 
 // Humidity sensor REQUIRES the following Arduino libraries:
 // - DHT Sensor Library: https://github.com/adafruit/DHT-sensor-library
 // - Adafruit Unified Sensor Lib: https://github.com/adafruit/Adafruit_Sensor
 
-Adafruit_SGP30 sgp;          //Gas sensor
+// Adafruit_SGP30 sgp;          //Gas sensor
 
 #define DHTPIN 5     // Digital pin connected to the DHT(Humidity) sensor
 // Feather HUZZAH ESP8266 note: use pins 3, 4, 5, 12, 13 or 14 --
@@ -28,11 +44,13 @@ DHT dht(DHTPIN, DHTTYPE);
 void setup() {
   Serial.begin(115200);
   gasSensorSetup();
+  setup_bmp390();
   //humiditySensorSetup();
 }
 
 void loop() {
-  getGasSensorMeasurements();
+  // getGasSensorMeasurements();
+  get_temp_press_alt();
   //getHumidity();
 }
 
@@ -126,5 +144,40 @@ void getHumidity() {
   Serial.print(F("°C "));
   Serial.print(hif);
   Serial.println(F("°F"));
+}
+
+//setup the BMP390 sensor
+void setup_bmp390() {
+  if (!bmp.begin_I2C()) { // hardware I2C mode, can pass in address & alt Wire
+  Serial.println("Could not find the BMP390 sensor, check the wiring!!!")
+  }
+  //Set up oversampling and filter initialization
+  bmp.setTemperatureOversampling(BMP3_OVERSAMPLING_8X);
+  bmp.setPressureOversampling(BMP3_OVERSAMPLING_4X);
+  bmp.setIIRFilterCoeff(BMP3_IIR_FILTER_COEFF_3);
+  bmp.setOutputDataRate(BMP3_ODR_50_HZ);
+  
+}
+
+void get_temp_press_alt() {
+  if (! bmp.performReading()) {
+    Serial.println("Failed to perform reading of BMP390 :(");
+    return;
+  }
+
+  Serial.print("Temperature = ");
+  Serial.print(bmp.temperature);
+  Serial.println(" *C");
+
+  Serial.print("Pressure = ");
+  Serial.print(bmp.pressure / 100.0);
+  Serial.println(" hPa");
+
+  Serial.print("Approx. Altitude = ");
+  Serial.print(bmp.readAltitude(SEALEVELPRESSURE_HPA));
+  Serial.println(" m");
+
+  Serial.println();
+  delay(1000);
 }
 
