@@ -70,14 +70,13 @@ void setup() {
   Serial.begin(115200);
   gasSensorSetup();
   setup_bmp390();
-  //humiditySensorSetup();
+  humiditySensorSetup();
 }
 
 void loop() {
-  // getGasSensorMeasurements();
+  getGasSensorMeasurements();
   get_temp_press_alt();
-  //getHumidity();
-  humiditySensorSetup();
+  getHumidity();
 }
 
 void loop() {
@@ -104,7 +103,6 @@ void gasSensorSetup() {
   //sgp.setIAQBaseline(0x8E68, 0x8F41);  // Will vary for each sensor!
 }
 
-// DOESNT RETURN ANY VALUES CURRENTLY!!!
 void getGasSensorMeasurements(){
   // If you have a temperature / humidity sensor, you can set the absolute humidity to enable the humditiy compensation for the air quality signals
   //float temperature = 22.1; // [°C]
@@ -144,7 +142,6 @@ void humiditySensorSetup(){
 }
 
 void getHumidity() {
-
   // Reading temperature or humidity takes about 250 milliseconds!
   // Sensor readings may also be up to 2 seconds 'old' (its a very slow sensor)
   float h = dht.readHumidity();
@@ -210,6 +207,7 @@ void get_temp_press_alt() {
 
   Serial.println();
   delay(1000);
+
 
 void radioTXSetup(){
   // Singleton instance of the radio driver
