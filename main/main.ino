@@ -1,9 +1,11 @@
 #include <Wire.h>            //Gas sensor, BMP390
-// #include "Adafruit_SGP30.h"  //Gas sensor
-// #include "DHT.h"             //Humidity sensor
-#include <SPI.h>             //BMP390
+#include "Adafruit_SGP30.h"  //Gas sensor
+#include "DHT.h"             //Humidity sensor
+#include <SPI.h>             //BMP390, Radio (Transciever)
 #include <Adafruit_Sensor.h> //BMP390
 #include "Adafruit_BMP3XX.h" //BMP390
+#include <RH_RF69.h>             //Radio (Transciever)
+#include <RHReliableDatagram.h>  //Radio (Transciever)
 
 
 // Pin defenition for the BMP390 (Temp and pressure)
@@ -17,12 +19,7 @@
 
 //BMP object
 Adafruit_BMP3XX bmp;
-#include <Wire.h>                //Gas sensor
-#include "Adafruit_SGP30.h"      //Gas sensor
-#include "DHT.h"                 //Humidity sensor
-#include <SPI.h>                 //Radio (Transciever)
-#include <RH_RF69.h>             //Radio (Transciever)
-#include <RHReliableDatagram.h>  //Radio (Transciever)
+
 
 // Humidity sensor REQUIRES the following Arduino libraries:
 // - DHT Sensor Library: https://github.com/adafruit/DHT-sensor-library
