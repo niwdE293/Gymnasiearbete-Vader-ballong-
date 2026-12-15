@@ -79,6 +79,7 @@ void loop() {
   getGasSensorMeasurements();
   get_temp_press_alt();
   getHumidity();
+  delay(2000);
 }
 
 
@@ -175,7 +176,7 @@ void getHumidity() {
 //setup the BMP390 sensor
 void setup_bmp390() {
   if (!bmp.begin_I2C()) { // hardware I2C mode, can pass in address & alt Wire
-  Serial.println("Could not find the BMP390 sensor, check the wiring!!!")
+    Serial.println("Could not find the BMP390 sensor, check the wiring!!!");
   }
   //Set up oversampling and filter initialization
   bmp.setTemperatureOversampling(BMP3_OVERSAMPLING_8X);
@@ -203,7 +204,6 @@ void get_temp_press_alt() {
   Serial.println(" m");
 
   Serial.println();
-  delay(1000);
 }
 
 void radioTXSetup(){
