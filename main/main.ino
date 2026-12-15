@@ -174,6 +174,7 @@ void getHumidity() {
   Serial.println(F("°F"));
 }
 
+
 //setup the BMP390 sensor
 void setup_bmp390() {
   if (!bmp.begin_I2C()) { // hardware I2C mode, can pass in address & alt Wire
