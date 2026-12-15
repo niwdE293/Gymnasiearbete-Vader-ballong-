@@ -184,7 +184,6 @@ void setup_bmp390() {
   bmp.setPressureOversampling(BMP3_OVERSAMPLING_4X);
   bmp.setIIRFilterCoeff(BMP3_IIR_FILTER_COEFF_3);
   bmp.setOutputDataRate(BMP3_ODR_50_HZ);
-  
 }
 
 void get_temp_press_alt() {
@@ -207,7 +206,7 @@ void get_temp_press_alt() {
 
   Serial.println();
   delay(1000);
-
+}
 
 void radioTXSetup(){
   // Singleton instance of the radio driver
