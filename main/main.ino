@@ -1,3 +1,8 @@
+/*needed libraries 
+Adafruit BMP3XX
+Adafruit Unified Sensor*/
+
+
 #include <Wire.h>            //Gas sensor, BMP390
 #include "Adafruit_SGP30.h"  //Gas sensor
 #include "DHT.h"             //Humidity sensor
