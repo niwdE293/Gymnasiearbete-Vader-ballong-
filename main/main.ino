@@ -25,7 +25,7 @@ Adafruit_BMP3XX bmp;
 // - DHT Sensor Library: https://github.com/adafruit/DHT-sensor-library
 // - Adafruit Unified Sensor Lib: https://github.com/adafruit/Adafruit_Sensor
 
-// Adafruit_SGP30 sgp;          //Gas sensor
+Adafruit_SGP30 sgp;          //Gas sensor
 
 
 /************ Radio Setup ***************/
@@ -73,11 +73,6 @@ void setup() {
 void loop() {
   getGasSensorMeasurements();
   get_temp_press_alt();
-  getHumidity();
-}
-
-void loop() {
-  getGasSensorMeasurements();
   getHumidity();
 }
 
